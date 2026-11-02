@@ -2,6 +2,8 @@ import ctypes
 import gc
 import os
 import re
+import subprocess
+import sys
 import warnings
 from collections.abc import Callable, Iterator
 from itertools import chain, starmap
@@ -998,3 +1000,31 @@ def test_sort_key_error_partway(tmp_path: Path) -> None:
             pytest.raises(FileNotFoundError, match=rf"{missing}$"),
         ):
             list(walk)
+
+
+def test_stat_gc_tracking(tmp_path: Path) -> None:
+    # Entries aren't tracked by the garbage collector until stat() caches a
+    # result, which could reference the entry if os.stat was replaced.
+    code = """
+import gc, os, sys, weakref
+
+class Result:
+    pass
+
+os.stat = lambda *args, **kwargs: Result()
+
+from crabwalk import Walk
+
+with Walk(sys.argv[1]) as walk:
+    entry = next(walk)
+assert not gc.is_tracked(entry)
+result = entry.stat()
+assert entry.stat() is result
+assert gc.is_tracked(entry)
+result.entry = entry
+ref = weakref.ref(result)
+del entry, result
+gc.collect()
+assert ref() is None
+"""
+    subprocess.run([sys.executable, "-c", code, str(tmp_path)], check=True)
