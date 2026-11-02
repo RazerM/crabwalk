@@ -261,7 +261,7 @@ def test_setitem_non_str_glob() -> None:
     assert "py" not in types
 
 
-@pytest.mark.parametrize("name", ["all", "py-3", "*", "a b"])
+@pytest.mark.parametrize("name", ["", "all", "py-3", "*", "a b"])
 def test_setitem_invalid_name(name: str) -> None:
     types = Types()
     with pytest.raises(InvalidDefinitionError):
