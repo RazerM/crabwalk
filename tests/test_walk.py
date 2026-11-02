@@ -1,8 +1,11 @@
+import ctypes
 import gc
 import os
 import warnings
 from collections.abc import Callable, Iterator
+from itertools import chain, starmap
 from pathlib import Path
+from signal import SIGINT, default_int_handler, signal
 from typing import TypeAlias
 from unittest.mock import Mock
 
@@ -74,6 +77,104 @@ def test_max_depth(tree_path: Path, walk_paths: WalkPaths) -> None:
     assert walk.max_depth is None
     walk.max_depth = 1
     assert list(walk_paths(walk)) == ["root", "root/1"]
+
+
+@pytest.mark.tree(
+    Directory(
+        "root",
+        Directory(
+            "1",
+            Directory(
+                "2",
+                Directory("3"),
+            ),
+        ),
+    ),
+    chdir=True,
+)
+def test_min_depth(tree_path: Path, walk_paths: WalkPaths) -> None:
+    walk = Walk("root", min_depth=2, sort=True)
+    assert walk.min_depth == 2
+    assert list(walk_paths(walk)) == ["root/1/2", "root/1/2/3"]
+
+    walk = Walk("root", min_depth=1, max_depth=2, sort=True)
+    assert list(walk_paths(walk)) == ["root/1", "root/1/2"]
+
+    walk = Walk("root", sort=True)
+    assert walk.min_depth is None
+    walk.min_depth = 3
+    assert list(walk_paths(walk)) == ["root/1/2/3"]
+
+
+@pytest.mark.tree(
+    Directory(
+        "root",
+        File(".ignore", "ignored*\n"),
+        File("ignored_top"),
+        File("keep"),
+        Directory(
+            "a",
+            File("ignored_a"),
+            File("x"),
+        ),
+    ),
+    chdir=True,
+)
+@pytest.mark.parametrize("standard_filters", [True, False])
+def test_min_depth_ignore_files(
+    tree_path: Path, walk_paths: WalkPaths, standard_filters: bool
+) -> None:
+    walk = Walk("root", min_depth=1, sort=True)
+    if not standard_filters:
+        walk.disable_standard_filters()
+    expected = ["root/a", "root/a/x", "root/keep"]
+    if not standard_filters:
+        expected = [
+            "root/.ignore",
+            "root/a",
+            "root/a/ignored_a",
+            "root/a/x",
+            "root/ignored_top",
+            "root/keep",
+        ]
+    assert list(walk_paths(walk)) == expected
+
+
+@pytest.mark.tree(
+    Directory(
+        "root",
+        Directory(
+            "1",
+            Directory("2"),
+        ),
+    ),
+    chdir=True,
+)
+def test_min_depth_interrupt(tree_path: Path) -> None:
+    """Ctrl-C is handled while entries shallower than ``min_depth`` are skipped.
+
+    ``list`` consumes the chained iterators without running any bytecode, so the
+    interrupt is still pending when the walk starts skipping entries.
+    """
+    interrupt = starmap(ctypes.pythonapi.PyErr_SetInterrupt, [()])
+    # Python doesn't handle SIGINT if it was ignored on startup, such as in a
+    # background job.
+    old_handler = signal(SIGINT, default_int_handler)
+    try:
+        with Walk("root", min_depth=2) as walk:
+            with pytest.raises(KeyboardInterrupt):
+                list(chain(interrupt, walk))
+            assert [entry.path for entry in walk] == ["root/1/2"]
+    finally:
+        signal(SIGINT, old_handler)
+
+
+def test_min_depth_greater_than_max_depth() -> None:
+    with (
+        pytest.raises(ValueError, match="min_depth must not be greater"),
+        Walk(".", min_depth=2, max_depth=1) as walk,
+    ):
+        next(walk)
 
 
 @pytest.mark.tree(
