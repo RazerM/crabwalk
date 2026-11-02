@@ -550,6 +550,12 @@ impl Walk {
                     self.state = State::Closed;
                     return Ok(None);
                 }
+                if entries.is_forked() {
+                    self.state = State::Closed;
+                    return Err(PyRuntimeError::new_err(
+                        "Walk can't be continued in a process forked while it was walking",
+                    ));
+                }
                 let callback_error = &self.callback_error;
                 py.detach(|| entries.fill(callback_error));
                 continue;
