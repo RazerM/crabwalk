@@ -817,6 +817,23 @@ def test_unclosed_walk_warns(tree_path: Path) -> None:
     ),
     chdir=True,
 )
+def test_unclosed_walk_keeps_exception(tree_path: Path) -> None:
+    """The walk is destroyed, and warns, while the exception is propagating."""
+    with (
+        pytest.warns(ResourceWarning, match="Unclosed Walk iterator"),
+        pytest.raises(ZeroDivisionError),
+    ):
+        for _ in Walk("root"):
+            raise ZeroDivisionError
+
+
+@pytest.mark.tree(
+    Directory(
+        "root",
+        File("foo"),
+    ),
+    chdir=True,
+)
 def test_next_after_close(tree_path: Path) -> None:
     with Walk("root") as walk:
         next(walk)

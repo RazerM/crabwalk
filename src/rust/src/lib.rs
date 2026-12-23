@@ -1,6 +1,7 @@
 #![deny(rust_2018_idioms)]
 
 use std::ffi::OsString;
+use std::ptr;
 
 use ignore::overrides::OverrideBuilder;
 use ignore::types::TypesBuilder;
@@ -9,7 +10,7 @@ use pyo3::prelude::*;
 use pyo3::pybacked::PyBackedStr;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyBool, PyList, PySequence, PyTuple};
-use pyo3::{BoundObject, PyTraverseError, PyVisit};
+use pyo3::{BoundObject, PyTraverseError, PyVisit, ffi};
 
 use crate::callback::CallbackError;
 use crate::direntry::DirEntry;
@@ -737,9 +738,20 @@ impl Walk {
 }
 
 impl Drop for Walk {
+    // The replacements for PyErr_Fetch and PyErr_Restore need Python 3.12.
+    #[allow(deprecated)]
     fn drop(&mut self) {
         if matches!(self.state, State::Started(_)) {
             Python::attach(|py| {
+                // An exception raised while looping over the walk can still be set, and Python
+                // code can't run until it is saved. PyErr::take can't be used because it panics
+                // if the exception is a PanicException.
+                let mut exc_type = ptr::null_mut();
+                let mut exc_value = ptr::null_mut();
+                let mut exc_traceback = ptr::null_mut();
+                // SAFETY: The thread is attached and the pointers are valid for writes.
+                unsafe { ffi::PyErr_Fetch(&mut exc_type, &mut exc_value, &mut exc_traceback) };
+
                 // Note: Until pyo3 lets us implement tp_finalize, we can't use
                 // PyErr_ResourceWarning, include the repr in the message, or pass the instance to
                 // PyErr_WriteUnraisable for additional context.
@@ -747,6 +759,10 @@ impl Drop for Walk {
                 if let Err(err) = PyErr::warn(py, &category, c"Unclosed Walk iterator", 1) {
                     err.write_unraisable(py, None);
                 }
+
+                // SAFETY: The thread is attached, and this takes back the references that
+                // PyErr_Fetch returned.
+                unsafe { ffi::PyErr_Restore(exc_type, exc_value, exc_traceback) };
             });
         }
     }
