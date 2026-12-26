@@ -34,11 +34,15 @@ Documentation = "https://crabwalk.readthedocs.io"
 
 [dependency-groups]
 dev = [
+    { include-group = "check-sdist" },
     { include-group = "coverage" },
     { include-group = "nox" },
     { include-group = "test" },
     { include-group = "typing" },
     "ruff==0.17.6",
+]
+check-sdist = [
+    "check-sdist>=1.5.0",
 ]
 coverage = [
     "coverage[toml]>=7.17.0",
