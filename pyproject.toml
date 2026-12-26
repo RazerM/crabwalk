@@ -38,6 +38,7 @@ dev = [
     { include-group = "coverage" },
     { include-group = "nox" },
     { include-group = "test" },
+    { include-group = "towncrier" },
     { include-group = "typing" },
     "ruff==0.17.6",
 ]
@@ -51,12 +52,16 @@ docs = [
     "furo>=2025.12.19",
     "myst-parser>=5.1.0",
     "sphinx>=9.2.0",
+    "sphinxcontrib-towncrier>=0.5.0a0",
 ]
 nox = [
     "nox>=2026.10.20",
 ]
 test = [
     "pytest>=9.2.0",
+]
+towncrier = [
+    "towncrier>=25.8.0",
 ]
 typing = [
     "mypy>=2.4.1",
@@ -155,3 +160,29 @@ environments = [
 
 [tool.uv.dependency-groups]
 docs = { requires-python = ">=3.13" }
+
+[tool.towncrier]
+directory = "newsfragments"
+filename = "docs/changelog.rst"
+template = "newsfragments/template.rst.jinja"
+issue_format = "`#{issue} <https://github.com/RazerM/crabwalk/issues/{issue}>`_"
+title_format = ""
+underlines = ["-", "~"]
+
+[[tool.towncrier.type]]
+name = "Added"
+
+[[tool.towncrier.type]]
+name = "Changed"
+
+[[tool.towncrier.type]]
+name = "Deprecated"
+
+[[tool.towncrier.type]]
+name = "Removed"
+
+[[tool.towncrier.type]]
+name = "Fixed"
+
+[[tool.towncrier.type]]
+name = "Security"

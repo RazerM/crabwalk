@@ -6,6 +6,7 @@
 import sys
 from importlib.metadata import distribution
 from os import path
+from pathlib import Path
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
@@ -26,6 +27,7 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
     "myst_parser",
+    "sphinxcontrib.towncrier.ext",
 ]
 
 templates_path = ["_templates"]
@@ -49,6 +51,11 @@ intersphinx_mapping = {
 
 autodoc_member_order = "bysource"
 autodoc_typehints = "description"
+
+# Render pending newsfragments at the top of the changelog, so that previews
+# built from pull requests show their entries.
+towncrier_draft_include_empty = False
+towncrier_draft_working_directory = str(Path(__file__).resolve().parent.parent)
 
 doctest_global_setup = """
 from crabwalk import Override, Overrides, Types, Walk

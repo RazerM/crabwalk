@@ -22,4 +22,5 @@ $ python -m pip install crabwalk
 
 overview
 api-reference
+changelog
 ```
