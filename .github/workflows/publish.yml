@@ -4,7 +4,11 @@ on:
   push:
     tags:
       - "*"
+  # Pull requests only run the build jobs.
   pull_request:
+    paths:
+      - .github/workflows/publish.yml
+      - pyproject.toml
   workflow_dispatch:
 
 permissions:
