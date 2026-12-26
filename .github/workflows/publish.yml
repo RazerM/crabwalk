@@ -64,7 +64,9 @@ jobs:
     needs: [build_wheels, build_sdist]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
-    environment: publish
+    environment:
+      name: publish
+      url: https://pypi.org/p/crabwalk
     permissions:
       id-token: write
       attestations: write
@@ -75,3 +77,19 @@ jobs:
           path: dist
           merge-multiple: true
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --notes "See the [change log](https://crabwalk.readthedocs.io/en/$GITHUB_REF_NAME/changelog.html) for the changes in this release."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
