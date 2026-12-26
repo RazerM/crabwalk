@@ -5,13 +5,15 @@
 import glob
 import re
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from itertools import chain
 from pathlib import Path
 from uuid import uuid4
 
 import nox
 
-nox.needs_version = ">=2026.4.10"
+nox.needs_version = ">=2026.10.20"
 
 PYPROJECT = nox.project.load_toml("pyproject.toml")
 PYTHON_VERSIONS = nox.project.python_versions(PYPROJECT)
@@ -41,7 +43,7 @@ def docs(session: nox.Session) -> None:
         "sync",
         "--no-editable",
         "--no-dev",
-        "--group=docstest",
+        "--group=docs",
         "--reinstall-package=crabwalk",
     )
 
@@ -66,7 +68,6 @@ def docs(session: nox.Session) -> None:
         "docs",
         "docs/_build/html",
     )
-    session.run("doc8", "docs/")
 
 
 @nox.session(python=PYTHON_VERSIONS)
@@ -98,6 +99,33 @@ def tests(session: nox.Session) -> None:
     )
     [rust_so] = (lib for lib in libs if not lib.endswith(".pyi"))
     process_rust_coverage(session, [rust_so], prof_location)
+
+
+@nox.session(name="test-min-deps", python=PYTHON_VERSIONS)
+def test_min_deps(session: nox.Session) -> None:
+    with restore_file("uv.lock"):
+        session.run_install(
+            "uv",
+            "sync",
+            "--no-editable",
+            "--no-dev",
+            "--group=test",
+            "--reinstall-package=crabwalk",
+            "--resolution=lowest-direct",
+        )
+
+        session.run("pytest", *session.posargs)
+
+
+@contextmanager
+def restore_file(path: str) -> Iterator[None]:
+    with open(path, "rb") as f:
+        original = f.read()
+    try:
+        yield
+    finally:
+        with open(path, "wb") as f:
+            f.write(original)
 
 
 LCOV_SOURCEFILE_RE = re.compile(

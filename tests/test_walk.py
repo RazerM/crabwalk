@@ -590,10 +590,9 @@ def test_sort_exception(tree_path: Path) -> None:
     def key(path: str) -> str:
         raise MyError
 
-    with pytest.raises(MyError):
-        with Walk("root", sort=key) as walk:
-            for _ in walk:
-                pass
+    with pytest.raises(MyError), Walk("root", sort=key) as walk:
+        for _ in walk:
+            pass
 
 
 @pytest.mark.tree(
@@ -626,10 +625,12 @@ def test_filter_entry_exception(tree_path: Path) -> None:
     def filter_entry(entry: DirEntry) -> bool:
         raise MyError
 
-    with pytest.raises(MyError):
-        with Walk("root", filter_entry=filter_entry, sort=True) as walk:
-            for _ in walk:
-                pass
+    with (
+        pytest.raises(MyError),
+        Walk("root", filter_entry=filter_entry, sort=True) as walk,
+    ):
+        for _ in walk:
+            pass
 
 
 @pytest.mark.tree(

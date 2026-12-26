@@ -29,10 +29,12 @@ def test_loop(tmp_path: Path) -> None:
     child = ancestor / "loop"
     os.symlink(ancestor, child, target_is_directory=True)
 
-    with pytest.raises(LoopError) as exc_info:
-        with Walk(tmp_path, follow_symlinks=True, onerror=raise_error) as walk:
-            for entry in walk:
-                print(entry)
+    with (
+        pytest.raises(LoopError) as exc_info,
+        Walk(tmp_path, follow_symlinks=True, onerror=raise_error) as walk,
+    ):
+        for entry in walk:
+            print(entry)
 
     assert exc_info.value.depth == 2
     assert exc_info.value.path is None
@@ -50,11 +52,13 @@ def test_ignore_glob_error(tmp_path: Path, filename: str) -> None:
     glob = "{"
     ignore.write_text(glob)
 
-    with pytest.raises(GlobError) as exc_info:
-        with Walk(tmp_path, onerror=raise_error) as walk:
-            walk.custom_ignore_filenames.append(".testignore")
-            for entry in walk:
-                print(entry)
+    with (
+        pytest.raises(GlobError) as exc_info,
+        Walk(tmp_path, onerror=raise_error) as walk,
+    ):
+        walk.custom_ignore_filenames.append(".testignore")
+        for entry in walk:
+            print(entry)
 
     assert exc_info.value.glob == glob
     assert exc_info.value.depth is None
@@ -71,10 +75,12 @@ def test_override_glob_error(tmp_path: Path) -> None:
     glob = "{"
     overrides.append(glob)
 
-    with pytest.raises(GlobError) as exc_info:
-        with Walk(tmp_path, overrides=overrides, onerror=raise_error) as walk:
-            for entry in walk:
-                print(entry)
+    with (
+        pytest.raises(GlobError) as exc_info,
+        Walk(tmp_path, overrides=overrides, onerror=raise_error) as walk,
+    ):
+        for entry in walk:
+            print(entry)
 
     assert exc_info.value.glob == glob
     assert exc_info.value.depth is None
@@ -91,10 +97,12 @@ def test_uncrecognized_file_type_error(tmp_path: Path) -> None:
     file_type = "foo"
     types.select(file_type)
 
-    with pytest.raises(UnrecognizedFileTypeError) as exc_info:
-        with Walk(tmp_path, types=types) as walk:
-            for entry in walk:
-                print(entry)
+    with (
+        pytest.raises(UnrecognizedFileTypeError) as exc_info,
+        Walk(tmp_path, types=types) as walk,
+    ):
+        for entry in walk:
+            print(entry)
 
     assert exc_info.value.depth is None
     assert exc_info.value.line is None
@@ -126,11 +134,13 @@ def test_partial_error(tmp_path: Path) -> None:
     ignore = tmp_path / "myignore"
     ignore.write_text("{\na{")
 
-    with pytest.raises(PartialError) as exc_info:
-        with Walk(tmp_path, onerror=raise_error) as walk:
-            walk.global_ignore_files.append(ignore)
-            for entry in walk:
-                print(entry)
+    with (
+        pytest.raises(PartialError) as exc_info,
+        Walk(tmp_path, onerror=raise_error) as walk,
+    ):
+        walk.global_ignore_files.append(ignore)
+        for entry in walk:
+            print(entry)
 
     first, second = exc_info.value.errors
     assert isinstance(first, GlobError)

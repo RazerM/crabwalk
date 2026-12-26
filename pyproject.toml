@@ -34,11 +34,15 @@ Documentation = "https://crabwalk.readthedocs.io"
 
 [dependency-groups]
 dev = [
+    { include-group = "check-sdist" },
     { include-group = "coverage" },
     { include-group = "nox" },
     { include-group = "test" },
     { include-group = "typing" },
-    "ruff==0.17.3",
+    "ruff==0.17.6",
+]
+check-sdist = [
+    "check-sdist>=1.5.0",
 ]
 coverage = [
     "coverage[toml]>=7.17.0",
@@ -48,12 +52,8 @@ docs = [
     "myst-parser>=5.1.0",
     "sphinx>=9.2.0",
 ]
-docstest = [
-    { include-group = "docs" },
-    "doc8>=2.0.0",
-]
 nox = [
-    "nox>=2026.4.10",
+    "nox>=2026.10.20",
 ]
 test = [
     "pytest>=9.2.0",
@@ -87,17 +87,14 @@ environment = { PATH = "$HOME/.cargo/bin:$PATH" }
 MACOSX_DEPLOYMENT_TARGET = "10.12"
 
 [tool.ruff.lint]
-select = [
-    "E4", "E7", "E9", "F", # ruff defaults
-    "I", # isort
-    "UP", # pyupgrade
+extend-select = [
     "RUF", # ruff
-    "TC005", "TC006", "TC007", "TC010", # flake8-type-checking
+    "TC006", # flake8-type-checking
     "EM", # flake8-errmsg
 ]
-
-[tool.doc8]
-ignore-path = "docs/_build/"
+ignore = [
+    "PT031", # makes tests harder to read by moving code out of pytest.warns blocks
+]
 
 [tool.mypy]
 check_untyped_defs = true
