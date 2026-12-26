@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import nox
 
-nox.needs_version = ">=2026.4.10"
+nox.needs_version = ">=2026.10.20"
 
 PYPROJECT = nox.project.load_toml("pyproject.toml")
 PYTHON_VERSIONS = nox.project.python_versions(PYPROJECT)
