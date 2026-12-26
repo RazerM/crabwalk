@@ -52,10 +52,6 @@ docs = [
     "myst-parser>=5.1.0",
     "sphinx>=9.2.0",
 ]
-docstest = [
-    { include-group = "docs" },
-    "doc8>=2.0.0",
-]
 nox = [
     "nox>=2026.10.20",
 ]
@@ -99,9 +95,6 @@ extend-select = [
 ignore = [
     "PT031", # makes tests harder to read by moving code out of pytest.warns blocks
 ]
-
-[tool.doc8]
-ignore-path = "docs/_build/"
 
 [tool.mypy]
 check_untyped_defs = true

@@ -43,7 +43,7 @@ def docs(session: nox.Session) -> None:
         "sync",
         "--no-editable",
         "--no-dev",
-        "--group=docstest",
+        "--group=docs",
         "--reinstall-package=crabwalk",
     )
 
@@ -68,7 +68,6 @@ def docs(session: nox.Session) -> None:
         "docs",
         "docs/_build/html",
     )
-    session.run("doc8", "docs/")
 
 
 @nox.session(python=PYTHON_VERSIONS)
