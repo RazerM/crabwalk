@@ -1,16 +1,8 @@
 <p>
-    <a href="https://pypi.org/project/crabwalk/">
-        <img src="https://img.shields.io/pypi/v/crabwalk.svg" alt="PyPI" />
-    </a>
-    <a href="https://crabwalk.readthedocs.io/en/stable/">
-        <img src="https://img.shields.io/badge/docs-read%20now-blue.svg" alt="Documentation" />
-    </a>
-    <a href="https://github.com/RazerM/crabwalk/actions?workflow=CI">
-        <img src="https://github.com/RazerM/crabwalk/workflows/CI/badge.svg?branch=main" alt="CI Status" />
-    </a>
-    <a href="https://raw.githubusercontent.com/RazerM/crabwalk/main/LICENSE">
-        <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" />
-    </a>
+  <a href="https://pypi.org/project/crabwalk/"><img src="https://img.shields.io/pypi/v/crabwalk.svg" alt="PyPI" /></a>
+  <a href="https://crabwalk.readthedocs.io/en/stable/"><img src="https://img.shields.io/badge/docs-read%20now-blue.svg" alt="Documentation" /></a>
+  <a href="https://codecov.io/gh/RazerM/crabwalk"><img src="https://codecov.io/gh/RazerM/crabwalk/graph/badge.svg" alt="Test coverage" /></a>
+  <a href="https://raw.githubusercontent.com/RazerM/crabwalk/main/LICENSE"><img src="https://img.shields.io/pypi/l/crabwalk.svg" alt="MIT License" /></a>
 </p>
 
 # crabwalk
