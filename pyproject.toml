@@ -123,6 +123,7 @@ warn_unused_ignores = true
 markers = [
     "tree(*children, chdir=False): Configure the tree_path fixture to create this directory structure.",
 ]
+strict = true
 testpaths = ["tests"]
 
 [tool.coverage.run]
