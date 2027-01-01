@@ -507,6 +507,9 @@ docs = [
 nox = [
     { name = "nox" },
 ]
+release = [
+    { name = "packaging" },
+]
 test = [
     { name = "pytest" },
 ]
@@ -541,6 +544,7 @@ docs = [
     { name = "sphinxcontrib-towncrier", marker = "python_full_version >= '3.13'", specifier = ">=0.5.0a0" },
 ]
 nox = [{ name = "nox", specifier = ">=2026.10.20" }]
+release = [{ name = "packaging", specifier = ">=26.3" }]
 test = [{ name = "pytest", specifier = ">=9.2.0" }]
 towncrier = [{ name = "towncrier", specifier = ">=25.8.0" }]
 typing = [{ name = "mypy", specifier = ">=2.4.1" }]

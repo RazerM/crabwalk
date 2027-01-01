@@ -57,6 +57,9 @@ docs = [
 nox = [
     "nox>=2026.10.20",
 ]
+release = [
+    "packaging>=26.3",
+]
 test = [
     "pytest>=9.2.0",
 ]
