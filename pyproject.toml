@@ -1,4 +1,5 @@
 [build-system]
+# Keep in sync with .github/requirements/build-requirements.in
 requires = ["maturin>=1.9.4,<2"]
 build-backend = "maturin"
 
@@ -79,7 +80,7 @@ locked = true
 sdist-generator = "git"
 
 [tool.cibuildwheel]
-build-frontend = "build[uv]"
+build-frontend = { name = "uv", args = ["--build-constraint=.github/requirements/build-requirements.txt", "--require-hashes"] }
 # Rust doesn't support 32-bit musl and nobody needs 32-bit wheels for 3.11+
 skip = ["*-win32", "*-*linux_i686"]
 test-groups = ["test"]
